@@ -1,2 +1,5 @@
 mysql-connector-python
 fastapi[all]
+pydantic-settings
+psycopg2-binary
+reportlab
