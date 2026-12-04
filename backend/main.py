@@ -8,6 +8,14 @@ app = FastAPI()
 
 inprogress_orders = {}
 
+
+def _parameter_values(parameters: dict, name: str):
+    value = parameters.get(name)
+    if value is None or value == "":
+        return []
+    return value if isinstance(value, list) else [value]
+
+
 @app.post("/")
 async def handle_post_request(request: Request):
 #     return {"message": "hello"}
@@ -24,8 +32,12 @@ async def handle_post_request(request: Request):
     intent = payload['queryResult']['intent']['displayName']
     parameters = payload['queryResult']['parameters']
     output_contexts = payload['queryResult']['outputContexts']
-    session_id = generic_helper.extract_session_id(output_contexts[0]["name"])
-
+    if output_contexts:
+        session_id = generic_helper.extract_session_id(
+            output_contexts[0]["name"]
+        )
+    else:
+        session_id = None
     intent_handler_dict = {
         'New.order': add_to_order,
         'order.add -context:ongoing-order': add_to_order,
@@ -82,13 +94,26 @@ def complete_order(parameters: dict, session_id: str):
 
 
 def add_to_order(parameters: dict, session_id: str):
-    food_items = parameters["food-item"]
-    quantities = parameters["number"]
+    food_items = _parameter_values(parameters, "food-item")
+    quantities = _parameter_values(parameters, "number")
 
-    if len(food_items) != len(quantities):
-        fulfillment_text = "Sorry I didn't understand. Can you please specify food items and quantities clearly?"
+    if not food_items or not quantities or len(food_items) != len(quantities):
+        fulfillment_text = "Please specify both the food item and quantity, for example: 2 Pav Bhaji."
     else:
-        new_food_dict = dict(zip(food_items, quantities))
+        try:
+            new_food_dict = {
+                str(food_item): int(quantity)
+                for food_item, quantity in zip(food_items, quantities)
+            }
+        except (TypeError, ValueError):
+            return JSONResponse(content={
+                "fulfillmentText": "Please specify a whole-number quantity for each food item."
+            })
+
+        if any(quantity <= 0 for quantity in new_food_dict.values()):
+            return JSONResponse(content={
+                "fulfillmentText": "Please specify a quantity greater than zero for each food item."
+            })
 
         if session_id in inprogress_orders:
             current_food_dict = inprogress_orders[session_id]
@@ -111,7 +136,12 @@ def remove_from_order(parameters: dict, session_id: str):
             "fulfillmentText": "I'm having a trouble finding your order. Sorry! Can you place a new order please?"
         })
     
-    food_items = parameters["food-item"]
+    food_items = _parameter_values(parameters, "food-item")
+    if not food_items:
+        return JSONResponse(content={
+            "fulfillmentText": "Which food item would you like to remove?"
+        })
+
     current_order = inprogress_orders[session_id]
 
     removed_items = []
