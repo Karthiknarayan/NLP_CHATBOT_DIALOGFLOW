@@ -163,9 +163,9 @@ Static Site, and a free Render Postgres database, all in Singapore. To deploy:
 
 The Dialogflow Messenger widget continues to call Dialogflow directly; Dialogflow
 calls the backend webhook. No ngrok tunnel is needed after deployment. Render's
-temporary filesystem can lose generated PDFs after a restart or redeploy. Use a
-persistent disk or external object storage if bills must remain available. The
-current in-progress order data is also held in backend memory, so a restart or
+The backend regenerates a missing PDF from the saved order in Postgres, so a
+bill link continues to work after the temporary filesystem is cleared. The
+current in-progress order data is held in backend memory, so a restart or
 deployment can discard unfinished orders; keep a single backend instance for
 this demo. Render's free Postgres database expires 30 days after creation, so
 export anything you need before then. Free web services can also spin down when

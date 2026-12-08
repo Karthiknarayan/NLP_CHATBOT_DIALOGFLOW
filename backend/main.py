@@ -67,11 +67,27 @@ async def get_bill(file_name: str):
 
     bill_directory = Path(settings.bill_storage_path).resolve()
     bill_path = (bill_directory / file_name).resolve()
-    if bill_path.parent != bill_directory or not bill_path.is_file():
+    if bill_path.parent != bill_directory:
         return JSONResponse(
             status_code=404,
             content={"detail": "Bill not found"},
         )
+
+    if not bill_path.is_file():
+        order_id = int(file_name[len("order_"):-len("_bill.pdf")])
+        generated_path = generate_bill_pdf(order_id, file_name)
+        if not generated_path:
+            return JSONResponse(
+                status_code=404,
+                content={"detail": "Bill not found"},
+            )
+
+        bill_path = Path(generated_path).resolve()
+        if bill_path.parent != bill_directory or not bill_path.is_file():
+            return JSONResponse(
+                status_code=404,
+                content={"detail": "Bill not found"},
+            )
 
     return FileResponse(
         bill_path,
