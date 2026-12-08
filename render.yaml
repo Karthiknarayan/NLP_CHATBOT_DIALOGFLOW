@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: pandeyji-eatery-api
+    name: hotelMind-ai
     runtime: python
     plan: free
     region: singapore
