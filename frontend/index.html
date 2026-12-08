@@ -51,5 +51,86 @@
         language-code="en">
     </df-messenger>
 	</div>
+
+    <main id="bill-screen" class="bill-screen" hidden aria-labelledby="bill-title">
+        <header class="bill-screen-header">
+            <button id="back-to-chat" type="button">Back to chat</button>
+            <h1 id="bill-title">Your order bill</h1>
+            <a id="open-bill" href="#" target="_blank" rel="noopener noreferrer">Open PDF in new tab</a>
+        </header>
+        <iframe id="bill-viewer" title="Order bill PDF"></iframe>
+    </main>
+
+    <script>
+        const messenger = document.querySelector("df-messenger");
+        const billScreen = document.getElementById("bill-screen");
+        const billViewer = document.getElementById("bill-viewer");
+        const openBillLink = document.getElementById("open-bill");
+
+        function findBillUrl(response) {
+            const messages = response?.queryResult?.fulfillmentMessages ?? [];
+            for (const message of messages) {
+                const richContent = message.payload?.richContent;
+                if (!Array.isArray(richContent)) {
+                    continue;
+                }
+
+                for (const card of richContent) {
+                    if (!Array.isArray(card)) {
+                        continue;
+                    }
+
+                    for (const item of card) {
+                        if (
+                            item.type !== "button" ||
+                            item.text !== "View or download your bill" ||
+                            typeof item.link !== "string"
+                        ) {
+                            continue;
+                        }
+
+                        try {
+                            const url = new URL(item.link);
+                            const isLocalHttp =
+                                url.protocol === "http:" &&
+                                ["localhost", "127.0.0.1"].includes(url.hostname);
+                            const isRenderHost =
+                                url.hostname === "onrender.com" ||
+                                url.hostname.endsWith(".onrender.com");
+                            const isNgrokHost =
+                                /^[a-z0-9-]+\.ngrok(-free)?\.(app|dev|io)$/.test(url.hostname);
+                            const isTrustedHttps =
+                                url.protocol === "https:" && (isRenderHost || isNgrokHost);
+                            const isBillPath = /^\/bills\/order_\d+_bill\.pdf$/.test(url.pathname);
+
+                            if ((isTrustedHttps || isLocalHttp) && isBillPath) {
+                                return url.href;
+                            }
+                        } catch {
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        messenger.addEventListener("df-response-received", (event) => {
+            const billUrl = findBillUrl(event.detail?.response);
+            if (!billUrl) {
+                return;
+            }
+
+            billViewer.src = billUrl;
+            openBillLink.href = billUrl;
+            billScreen.hidden = false;
+        });
+
+        document.getElementById("back-to-chat").addEventListener("click", () => {
+            billScreen.hidden = true;
+            billViewer.src = "about:blank";
+        });
+    </script>
 </body>
 </html>

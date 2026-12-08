@@ -5,6 +5,7 @@
 *bills/
 .venv/
 bill/
+.pyc
 
 
 

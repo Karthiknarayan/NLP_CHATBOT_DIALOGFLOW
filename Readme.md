@@ -140,8 +140,9 @@ chatbot needs a configured Dialogflow agent and webhook to place real orders.
 
 PDF bills are generated in the directory specified by `bill_storage_path`.
 After an order is completed, Dialogflow Messenger shows a **View or download
-your bill** button. It opens the PDF served by the backend at
-`/bills/order_<id>_bill.pdf`.
+your bill** button. The frontend automatically opens a bill screen with the PDF
+served by the backend at `/bills/order_<id>_bill.pdf`; the user can return to
+the chat or open the PDF in a separate tab.
 
 ## Deploying on Render
 

@@ -70,6 +70,70 @@ body {
     background-color: #f0f0f0;
     text-align: center;
 }
+
+.bill-screen[hidden] {
+    display: none;
+}
+
+.bill-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    background: #f0f0f0;
+    text-align: left;
+}
+
+.bill-screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.bill-screen-header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.bill-screen-header button {
+    border: 0;
+    border-radius: 4px;
+    padding: 10px 14px;
+    background: #ff5733;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.bill-screen-header a {
+    color: #b9361d;
+}
+
+#bill-viewer {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .bill-screen-header {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .bill-screen-header h1 {
+        order: -1;
+        width: 100%;
+        font-size: 1.1rem;
+    }
+}
 section img {
     display: block;
     margin: auto;
