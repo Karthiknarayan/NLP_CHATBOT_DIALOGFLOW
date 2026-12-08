@@ -13,7 +13,9 @@ def get_order_details(order_id):
         host=settings.host,
         user=settings.user,
         password=settings.password,
-        dbname=settings.dbname
+        dbname=settings.dbname,
+        port=settings.port,
+        sslmode=settings.sslmode
     )
     cursor = cnx.cursor()  # <-- Create the cursor
 
@@ -57,7 +59,7 @@ def generate_bill_pdf(order_id, file_name="bill.pdf"):
     
     if not order_details:
         print(f"No order found with ID {order_id}")
-        return
+        return None
     
     c = canvas.Canvas(file_path, pagesize=letter)
     width, height = letter
@@ -95,6 +97,7 @@ def generate_bill_pdf(order_id, file_name="bill.pdf"):
     # Save the PDF
     c.save()
     print(f"Bill generated successfully: {file_path}")
+    return file_path
 
 # Example usage
 # generate_bill_pdf(59)

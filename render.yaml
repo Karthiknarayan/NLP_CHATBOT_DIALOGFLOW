@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: pandeyji-eatery-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: host
+        fromDatabase:
+          name: pandeyji-eatery-db
+          property: host
+      - key: user
+        fromDatabase:
+          name: pandeyji-eatery-db
+          property: user
+      - key: password
+        fromDatabase:
+          name: pandeyji-eatery-db
+          property: password
+      - key: dbname
+        fromDatabase:
+          name: pandeyji-eatery-db
+          property: database
+      - key: port
+        fromDatabase:
+          name: pandeyji-eatery-db
+          property: port
+      - key: sslmode
+        value: prefer
+      - key: bill_storage_path
+        value: /tmp/bill
+      - key: public_base_url
+        sync: false
+
+  - type: web
+    name: pandeyji-eatery-site
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./frontend
+
+databases:
+  - name: pandeyji-eatery-db
+    databaseName: pandeyji_eatery
+    user: pandeyji_eatery
+    plan: free
+    region: singapore

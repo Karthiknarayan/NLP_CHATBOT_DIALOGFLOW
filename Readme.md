@@ -39,7 +39,7 @@ NLP_CHATBOT_DIALOGFLOW/
 │
 ├── frontend/                # Frontend files
 │   ├── banner.jpg
-│   ├── home.html
+│   ├── index.html
 │   ├── menu1.jpg
 │   ├── menu2.jpg
 │   ├── menu3.jpg
@@ -71,9 +71,12 @@ username and the PostgreSQL socket path:
 ```env
 host=/var/run/postgresql
 user=your_linux_username
-password
+password=
 dbname=pandeyji_eatery
+port=5432
+sslmode=prefer
 bill_storage_path=./bill
+public_base_url=http://127.0.0.1:8000
 ```
 
 ### 3. Set Up the Database
@@ -135,8 +138,39 @@ chatbot needs a configured Dialogflow agent and webhook to place real orders.
 
 ## Bill Generation
 
-PDF bills are generated automatically in the directory specified by `BILL_STORAGE_PATH` in `.env`.  
-**Example output:** `bill/order_<id>_bill.pdf`
+PDF bills are generated in the directory specified by `bill_storage_path`.
+After an order is completed, Dialogflow Messenger shows a **View or download
+your bill** button. It opens the PDF served by the backend at
+`/bills/order_<id>_bill.pdf`.
+
+## Deploying on Render
+
+The root `render.yaml` Blueprint defines a free Python Web Service, a free
+Static Site, and a free Render Postgres database, all in Singapore. To deploy:
+
+1. Commit and push the project to a GitHub repository connected to Render.
+2. In the Render Dashboard, choose **New → Blueprint**, select the repository,
+   and deploy its `render.yaml`.
+3. When prompted for `public_base_url`, enter the backend's public URL without
+   a trailing slash (for example, `https://pandeyji-eatery-api.onrender.com`).
+   If you change the service name or Render assigns another URL, use that URL.
+4. Connect to the new database using its **external** connection details and
+   run `db/pandeyji_eatery_pg.sql` to create the tables and sample menu data.
+   The backend uses the database's internal host and `sslmode=prefer`.
+5. In Dialogflow ES, set Fulfillment's webhook URL to the backend URL followed
+   by `/`, enable webhook calls on the relevant intents, and save.
+
+The Dialogflow Messenger widget continues to call Dialogflow directly; Dialogflow
+calls the backend webhook. No ngrok tunnel is needed after deployment. Render's
+temporary filesystem can lose generated PDFs after a restart or redeploy. Use a
+persistent disk or external object storage if bills must remain available. The
+current in-progress order data is also held in backend memory, so a restart or
+deployment can discard unfinished orders; keep a single backend instance for
+this demo. Render's free Postgres database expires 30 days after creation, so
+export anything you need before then. Free web services can also spin down when
+idle, causing the first request after a pause to take about a minute; Dialogflow
+may time out while waiting for that cold start. Use an always-on paid backend
+plan if you need reliable webhook responses.
 
 ---
 

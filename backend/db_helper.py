@@ -8,7 +8,9 @@ cnx = psycopg2.connect(
 host= settings.host,
 user= settings.user,
 password= settings.password,
-dbname= settings.dbname
+dbname= settings.dbname,
+port=settings.port,
+sslmode=settings.sslmode
 )
 
 def insert_order_item(food_item_name, quantity, order_id):
