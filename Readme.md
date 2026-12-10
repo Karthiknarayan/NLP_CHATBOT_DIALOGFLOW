@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="assets/hotelmind-banner.png"
+       width="100%"
+       alt="HotelMindAI v2.2.0">
+</p>
+
 # NLP Chatbot with Dialogflow
 
 A full-stack chatbot application for a restaurant, featuring:
